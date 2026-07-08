@@ -1,0 +1,8 @@
+import { Router } from "express";
+ import { getAllProperties, getPropertyById } from "./properties.controller";
+
+ const router = Router();
+ router.get("/", getAllProperties);
+ router.get("/:id", getPropertyById);
+
+ export default router;
