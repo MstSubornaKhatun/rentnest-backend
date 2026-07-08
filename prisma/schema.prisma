@@ -1,0 +1,152 @@
+generator client {
+   provider = "prisma-client-js"
+ }
+
+ datasource db {
+   provider = "postgresql"
+   url      = env("DATABASE_URL")
+ }
+
+ enum Role {
+   TENANT
+   LANDLORD
+   ADMIN
+ }
+
+ enum UserStatus {
+   ACTIVE
+   BANNED
+ }
+
+ enum PropertyType {
+   APARTMENT
+   HOUSE
+   STUDIO
+   ROOM
+ }
+
+ enum PropertyStatus {
+   AVAILABLE
+   UNAVAILABLE
+ }
+
+ enum RentalStatus {
+   PENDING
+   APPROVED
+   REJECTED
+   ACTIVE
+   COMPLETED
+ }
+
+ enum PaymentStatus {
+   PENDING
+   COMPLETED
+   FAILED
+ }
+
+ enum PaymentProvider {
+   STRIPE
+   SSLCOMMERZ
+ }
+
+ model User {
+   id        String   @id @default(uuid())
+   name      String
+   email     String   @unique
+   password  String
+   phone     String?
+   role      Role 	@default(TENANT)
+   status    UserStatus @default(ACTIVE)
+   createdAt DateTime @default(now())
+   updatedAt DateTime @updatedAt
+
+   properties     Property[]      @relation("LandlordProperties")
+   rentalRequests RentalRequest[] @relation("TenantRentals")
+   reviews        Review[]
+   payments       Payment[]
+ }
+
+ model Category {
+   id         String 	@id @default(uuid())
+   name       String 	@unique
+   properties Property[]
+   createdAt  DateTime   @default(now())
+ }
+
+ model Property {
+   id          String     	@id @default(uuid())
+   title       String
+   description String
+   location    String
+   price       Float
+   type        PropertyType
+   amenities   String[]
+   status      PropertyStatus @default(AVAILABLE)
+   images      String[]
+
+   landlordId  String
+   landlord    User      @relation("LandlordProperties", fields: [landlordId], references: [id])
+
+   categoryId  String
+   category    Category  @relation(fields: [categoryId], references: [id])
+
+   rentalRequests RentalRequest[]
+   reviews        Review[]
+
+   createdAt DateTime @default(now())
+   updatedAt DateTime @updatedAt
+ }
+
+ model RentalRequest {
+   id          String   	@id @default(uuid())
+   status      RentalStatus @default(PENDING)
+   moveInDate  DateTime
+   message     String?
+
+   tenantId    String
+   tenant      User      @relation("TenantRentals", fields: [tenantId], references: [id])
+
+   propertyId  String
+   property    Property  @relation(fields: [propertyId], references: [id])
+
+   payment     Payment?
+   review      Review?
+
+   createdAt DateTime @default(now())
+   updatedAt DateTime @updatedAt
+ }
+
+ model Payment {
+   id           	String      	@id @default(uuid())
+   transactionId	String      	@unique
+   amount       	Float
+   method       	String
+   provider     	PaymentProvider
+   status       	PaymentStatus   @default(PENDING)
+   paidAt       	DateTime?
+
+   rentalRequestId  String      	@unique
+   rentalRequest	RentalRequest   @relation(fields: [rentalRequestId], references: [id])
+
+   userId       	String
+   user         	User        	@relation(fields: [userId], references: [id])
+
+   createdAt DateTime @default(now())
+ }
+
+ model Review {
+   id         String   @id @default(uuid())
+   rating     Int
+   comment    String
+
+   tenantId   String
+   tenant     User  	@relation(fields: [tenantId], references: [id])
+
+   propertyId String
+   property   Property  @relation(fields: [propertyId], references: [id])
+
+   rentalRequestId String    	@unique
+   rentalRequest   RentalRequest @relation(fields: [rentalRequestId], references: [id])
+
+   createdAt DateTime @default(now())
+ }
