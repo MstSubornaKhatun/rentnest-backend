@@ -1,0 +1,13 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const properties_controller_1 = require("./properties.controller");
+const auth_1 = require("../../middlewares/auth");
+const validate_1 = require("../../middlewares/validate");
+const properties_validation_1 = require("./properties.validation");
+const router = (0, express_1.Router)();
+router.use(auth_1.authenticate, (0, auth_1.authorize)("LANDLORD"));
+router.post("/", (0, validate_1.validate)(properties_validation_1.createPropertySchema), properties_controller_1.createProperty);
+router.put("/:id", properties_controller_1.updateProperty);
+router.delete("/:id", properties_controller_1.deleteProperty);
+exports.default = router;

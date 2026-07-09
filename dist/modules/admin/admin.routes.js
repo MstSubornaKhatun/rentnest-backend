@@ -1,0 +1,12 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const auth_1 = require("../../middlewares/auth");
+const admin_controller_1 = require("./admin.controller");
+const router = (0, express_1.Router)();
+router.use(auth_1.authenticate, (0, auth_1.authorize)("ADMIN"));
+router.get("/users", admin_controller_1.getAllUsers);
+router.patch("/users/:id", admin_controller_1.updateUserStatus);
+router.get("/properties", admin_controller_1.getAllProperties);
+router.get("/rentals", admin_controller_1.getAllRentals);
+exports.default = router;
