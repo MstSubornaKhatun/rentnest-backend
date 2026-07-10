@@ -20,7 +20,7 @@
  - Password: admin123
 
  ## API Documentation
- [Postman Collection Link]
+ https://documenter.getpostman.com/view/56426466/2sBY4LRgvf
 
  ## Live API
- [Live URL]
+https://rentnest-backend-x69w.onrender.com/
